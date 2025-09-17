@@ -17,7 +17,7 @@ env:
 jobs:
   outdated:
     name: Outdated
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - uses: actions/checkout@v2
       - uses: actions-rs/install@v0.1
@@ -28,32 +28,32 @@ jobs:
 
   audit:
     name: Audit
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     env:
       # https://github.com/datenlord/datenlord/actions/runs/11811977077/job/32906419874?pr=525
       # debug will cause unexcept json parsing error
       RUST_LOG: error
     steps:
-    - uses: actions/checkout@v3
-    - uses: rustsec/audit-check@v1.4.1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v3
+      - uses: rustsec/audit-check@v1.4.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
         # `RUSTSEC-2023-0071`: `rsa` crate depended by `opendal`. There are no better solutions now.
-        ignore: RUSTSEC-2023-0071
-      continue-on-error: true
+          ignore: RUSTSEC-2023-0071
+        continue-on-error: true
 
-    - name: Upload audit report
-      if: failure()
-      run: |
-        mkdir -p audit_reports
-        echo "${{ steps.audit.outputs.audit_report }}" > audit_reports/audit_report.txt
-        upload-artifact:
-          name: audit_report
-          path: audit_reports/audit_report.txt
+      - name: Upload audit report
+        if: failure()
+        run: |
+          mkdir -p audit_reports
+          echo "${{ steps.audit.outputs.audit_report }}" > audit_reports/audit_report.txt
+          upload-artifact:
+            name: audit_report
+            path: audit_reports/audit_report.txt
 
   check:
     name: Check
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - name: Install CSI dependencies
         run: |
@@ -72,7 +72,7 @@ jobs:
 
   csi-sanity-test:
     name: CSI-Sanity-Test
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - name: Install CSI dependencies
         run: |
@@ -131,7 +131,7 @@ jobs:
 
   fmt:
     name: Fmt
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - uses: actions/checkout@v2
       - uses: actions-rs/toolchain@v1
@@ -147,7 +147,7 @@ jobs:
 
   clippy:
     name: Clippy
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - name: Install CSI dependencies
         run: |
@@ -168,7 +168,7 @@ jobs:
 
   fstest:
     name: fstest
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - name: Install CSI dependencies
         run: |
@@ -209,7 +209,7 @@ jobs:
           cd /home/runner/work/datenlord/datenlord/tests/fstest_dir/
           make
       - name: Run fstest
-        run: |
+        run: |-
           # wait $DATENLORD_LOCAL_BIND_DIR to be ready
           for i in {1..100}; do
             if [ -d $DATENLORD_LOCAL_BIND_DIR ]; then
